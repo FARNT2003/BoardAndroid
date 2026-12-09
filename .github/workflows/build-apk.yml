@@ -1,5 +1,5 @@
 
-name: Build BoardAndroid APK
+name: Build BoardAndroid 1.6.2
 
 on:
   workflow_dispatch:
@@ -8,30 +8,35 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Java 17
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Gradle 8.9
+      - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
       - name: Extract project
-        run: unzip -q BoardAndroid-v1.6.1-complete-source.zip -d extracted
+        run: |
+          unzip -q BoardAndroid-v1.6.2-flowchart-tools-source.zip -d extracted
+          find extracted -name settings.gradle -o -name settings.gradle.kts
 
       - name: Build APK
-        run: gradle -p extracted/BoardAndroid assembleDebug --no-daemon
+        run: |
+          PROJECT_DIR=$(dirname "$(find extracted -name settings.gradle -o -name settings.gradle.kts | head -n 1)")
+          gradle -p "$PROJECT_DIR" assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: BoardAndroid-APK
-          path: extracted/BoardAndroid/app/build/outputs/apk/debug/app-debug.apk
+          name: BoardAndroid-1.6.2-APK
+          path: extracted/**/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
